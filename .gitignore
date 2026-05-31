@@ -1,0 +1,22 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local uploads and temporary files
+temp_uploads/
+*.mp4
+*.webm
+*.avi
+*.mov
+*.jpg
+*.jpeg
+*.png
+
+# System / IDE files
+.DS_Store
+.vscode/
+.idea/
+.env
+.antigravitycli/
+.agents/

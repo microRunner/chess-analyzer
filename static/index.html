@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER CHESS // Physical Chess Analyzer</title>
+    <!-- Premium Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+    <div class="glass-bg-glow"></div>
+    <div class="glass-bg-glow-2"></div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="brand">
+                <i class="fa-solid fa-wand-magic-sparkles logo-icon"></i>
+                <div class="brand-text">
+                    <h1>AETHER CHESS</h1>
+                    <span>Physical Board Digitizer & Analyzer</span>
+                </div>
+            </div>
+            <div class="header-status">
+                <span class="status-indicator idle" id="global-status"><i class="fa-solid fa-circle"></i> Ready</span>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main class="main-content">
+            
+            <!-- STEP 1: CALIBRATION & UPLOAD PANEL -->
+            <section class="panel glass-panel" id="upload-panel">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-video"></i> 1. Upload Game Video</h2>
+                    <p>Select your recorded game video (MP4/WebM) to begin analysis.</p>
+                </div>
+                
+                <div class="upload-dropzone" id="dropzone">
+                    <input type="file" id="video-input" accept="video/*" style="display: none;">
+                    <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                    <p class="upload-text">Drag & drop your game video here or <span class="browse-link">browse</span></p>
+                    <span class="file-info" id="file-info">No file selected</span>
+                </div>
+
+                <div class="calibration-container hidden" id="calibration-area">
+                    <div class="panel-header separator">
+                        <h2><i class="fa-solid fa-crop-simple"></i> 2. Board Calibration</h2>
+                        <p>Click precisely on the <strong>4 outer corners</strong> of the chessboard in order: <strong>Top-Left ➔ Top-Right ➔ Bottom-Right ➔ Bottom-Left</strong>.</p>
+                    </div>
+                    
+                    <div class="canvas-wrapper">
+                        <canvas id="calibration-canvas"></canvas>
+                        <div class="corners-indicator" id="corners-helper">Click Top-Left Corner</div>
+                    </div>
+                    
+                    <div class="controls-row">
+                        <button class="btn secondary" id="reset-corners"><i class="fa-solid fa-rotate-left"></i> Reset Points</button>
+                        <button class="btn primary" id="start-analysis" disabled><i class="fa-solid fa-microchip"></i> Begin Digitization</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STEP 2: PROCESSING OVERLAY -->
+            <div class="processing-overlay hidden" id="processing-overlay">
+                <div class="loader-card glass-panel">
+                    <div class="spinner">
+                        <div class="double-bounce1"></div>
+                        <div class="double-bounce2"></div>
+                    </div>
+                    <h3>Digitizing Your Game</h3>
+                    <p id="processing-step">Warping board coordinates...</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill" style="width: 10%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: ANALYZER DASHBOARD -->
+            <section class="analyzer-grid hidden" id="dashboard-panel">
+                
+                <!-- COLUMN 1: VISUAL BOARD -->
+                <div class="board-column">
+                    <div class="panel glass-panel board-panel">
+                        <div class="board-header">
+                            <span class="player-tag black"><i class="fa-solid fa-circle"></i> Son (Black)</span>
+                            <span class="eval-badge" id="eval-score">+0.0</span>
+                            <span class="player-tag white"><i class="fa-regular fa-circle"></i> Dad (White)</span>
+                        </div>
+                        
+                        <!-- CUSTOM BESPOKE CHESSBOARD -->
+                        <div class="board-outer">
+                            <div class="eval-bar-container">
+                                <div class="eval-bar-fill" id="eval-bar" style="height: 50%;"></div>
+                            </div>
+                            <div class="chessboard" id="digital-board">
+                                <!-- Board generated dynamically via Javascript -->
+                            </div>
+                        </div>
+
+                        <!-- PLAYBACK CONTROLS -->
+                        <div class="playback-controls">
+                            <button class="control-btn" id="btn-first" title="First Move"><i class="fa-solid fa-angles-left"></i></button>
+                            <button class="control-btn" id="btn-prev" title="Previous Move"><i class="fa-solid fa-angle-left"></i></button>
+                            <button class="control-btn" id="btn-next" title="Next Move"><i class="fa-solid fa-angle-right"></i></button>
+                            <button class="control-btn" id="btn-last" title="Last Move"><i class="fa-solid fa-angles-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLUMN 2: STATS & ANALYSIS -->
+                <div class="analysis-column">
+                    <!-- GAME METRICS -->
+                    <div class="panel glass-panel metrics-panel">
+                        <div class="metrics-row">
+                            <div class="metric-card">
+                                <span class="metric-label">Total Moves</span>
+                                <span class="metric-val" id="metric-moves">0</span>
+                            </div>
+                            <div class="metric-card">
+                                <span class="metric-label">Engine Accuracy</span>
+                                <span class="metric-val text-gradient" id="metric-accuracy">--</span>
+                            </div>
+                            <div class="metric-card">
+                                <span class="metric-label">Detected States</span>
+                                <span class="metric-val" id="metric-states">0/0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MOVE LOG & ENGINE ANALYSIS -->
+                    <div class="panel glass-panel log-panel">
+                        <div class="log-header">
+                            <h3><i class="fa-solid fa-list-ol"></i> Move Notation & Engine Analysis</h3>
+                            <button class="btn secondary sm" id="btn-export-pgn"><i class="fa-solid fa-download"></i> PGN</button>
+                        </div>
+                        <div class="moves-container" id="moves-log">
+                            <!-- Chronological Move History with Stockfish insights -->
+                            <div class="empty-log">Moves will be loaded here...</div>
+                        </div>
+                    </div>
+
+                    <!-- ORIGINAL SOURCE COMPARISON -->
+                    <div class="panel glass-panel comparison-panel">
+                        <div class="panel-header sm">
+                            <h3><i class="fa-solid fa-image"></i> Physical State Reference</h3>
+                            <p>Corresponding camera snapshot for the active move.</p>
+                        </div>
+                        <div class="source-frame-wrapper">
+                            <img src="" id="source-frame-img" alt="Physical Board State">
+                            <span class="frame-timestamp" id="frame-time">Timestamp: --:--</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+    <!-- Application Logic -->
+    <script src="static/js/app.js"></script>
+</body>
+</html>
+
